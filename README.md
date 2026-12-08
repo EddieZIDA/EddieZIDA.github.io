@@ -36,8 +36,8 @@ AI & Data Engineer : systèmes LLM, machine learning et plateformes de données.
 | Kaggle House Prices | Régression, compétition Kaggle | [Code](https://github.com/EddieZIDA/KaggleCompetition_home-price-prediction) |
 | Site web Hakili Lab | Site web, CI/CD (stage Hakili Lab) | [Site](https://www.hakililab.com) · code privé |
 | Gestion de stock pour buvette | Application métier, Streamlit | Code privé |
-| Dashboard Commercial | Power BI, ventes (projet ISGA) | [Rapport PDF](dashboards/dashboard-commercial.pdf) |
-| Dashboard RH Analytics | Power BI, ressources humaines (projet ISGA) | [Rapport PDF](dashboards/dashboard-rh.pdf) |
+| Dashboard Commercial | Power BI, ventes (projet Scolaire) | [Rapport PDF](dashboards/dashboard-commercial.pdf) |
+| Dashboard RH Analytics | Power BI, ressources humaines (projet Scolaire) | [Rapport PDF](dashboards/dashboard-rh.pdf) |
 
 ## Dashboards Power BI
 

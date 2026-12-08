@@ -1,9 +1,3 @@
-# Ancienne version du site (sauvegarde locale uniquement)
-_ancienne_version/
-
-# Fichiers générés par Claude
-Claude outputs/
-
 # Fichiers système Windows / macOS
 desktop.ini
 Thumbs.db

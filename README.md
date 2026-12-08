@@ -51,6 +51,7 @@ HTML, CSS et JavaScript, sans framework ni étape de build.
 ├── 404.html      # page d'erreur personnalisée
 ├── robots.txt    # consignes pour les moteurs de recherche
 ├── sitemap.xml   # plan du site
+├── dashboards/   # dashboards Power BI (PDF + captures des pages)
 ├── cv-eddie-zida-fr.pdf   # CV en français
 └── cv-eddie-zida-en.pdf   # CV en anglais
 ```

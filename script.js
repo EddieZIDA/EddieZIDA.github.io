@@ -203,7 +203,7 @@ function lbOpen(key, opener) {
 }
 function lbClose() {
   lb.classList.remove('open');
-  document.body.style.overflow = '';
+  document.body.style.overflow = document.querySelector('.pmodal.open') ? 'hidden' : '';
   if (lbOpener) lbOpener.focus();
 }
 function lbMove(step) {
@@ -212,8 +212,10 @@ function lbMove(step) {
   lbShow();
 }
 
-document.querySelectorAll('[data-gallery]').forEach((el) => {
-  el.addEventListener('click', () => lbOpen(el.dataset.gallery, el));
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-gallery]');
+  if (!el || el.closest('#grid')) return;
+  lbOpen(el.dataset.gallery, el);
 });
 lb.querySelector('.lb-close').addEventListener('click', lbClose);
 lb.querySelector('.lb-prev').addEventListener('click', () => lbMove(-1));
@@ -225,6 +227,97 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') lbMove(1);
   if (e.key === 'ArrowLeft') lbMove(-1);
 });
+
+/* ---------- Projets : tuiles compactes + fenêtre de détail ---------- */
+const tiles = [...document.querySelectorAll('#grid .project')];
+
+tiles.forEach((tile) => {
+  // Lien « Voir le projet » en bas de chaque tuile
+  const more = document.createElement('span');
+  more.className = 'tile-more';
+  more.innerHTML = '<span class="fr">Voir le projet</span><span class="en">View project</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+  tile.querySelector('.project-body').appendChild(more);
+
+  // La tuile entière s'ouvre au clic ou au clavier
+  tile.setAttribute('tabindex', '0');
+  tile.setAttribute('role', 'button');
+  tile.setAttribute('aria-haspopup', 'dialog');
+  tile.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+  tile.addEventListener('click', () => pmOpen(tile));
+  tile.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pmOpen(tile); }
+  });
+});
+
+const pm = document.createElement('div');
+pm.className = 'pmodal';
+pm.setAttribute('role', 'dialog');
+pm.setAttribute('aria-modal', 'true');
+pm.innerHTML = `
+  <div class="pmodal-panel">
+    <button class="pmodal-close" type="button" aria-label="Fermer / Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    <div class="pmodal-scroll"><div class="project-full"></div></div>
+    <div class="pmodal-nav">
+      <button type="button" class="pm-prev"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span class="nm"></span><span class="sh"><span class="fr">Précédent</span><span class="en">Previous</span></span></button>
+      <span class="pmodal-count"></span>
+      <button type="button" class="pm-next"><span class="nm"></span><span class="sh"><span class="fr">Suivant</span><span class="en">Next</span></span> <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>`;
+document.body.appendChild(pm);
+
+const pmContent = pm.querySelector('.project-full');
+const pmScroll = pm.querySelector('.pmodal-scroll');
+let pmCurrent = null;
+let pmOpener = null;
+
+const visibleTiles = () => tiles.filter((t) => !t.classList.contains('hidden'));
+const tileName = (t) => t.querySelector('h3').innerHTML;
+
+function pmRender() {
+  pmContent.innerHTML = pmCurrent.innerHTML;
+  pmContent.querySelectorAll('[tabindex="-1"]').forEach((el) => el.removeAttribute('tabindex'));
+  pm.setAttribute('aria-label', pmCurrent.querySelector('h3').textContent.trim());
+  const list = visibleTiles();
+  const i = list.indexOf(pmCurrent);
+  const n = list.length;
+  pm.querySelector('.pm-prev .nm').innerHTML = tileName(list[(i - 1 + n) % n]);
+  pm.querySelector('.pm-next .nm').innerHTML = tileName(list[(i + 1) % n]);
+  pm.querySelector('.pmodal-count').textContent = `${i + 1} / ${n}`;
+  pm.querySelector('.pmodal-nav').style.display = n > 1 ? '' : 'none';
+  pmScroll.scrollTop = 0;
+}
+function pmOpen(tile) {
+  pmCurrent = tile;
+  pmOpener = tile;
+  pmRender();
+  pm.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  pm.querySelector('.pmodal-close').focus();
+}
+function pmClose() {
+  pm.classList.remove('open');
+  document.body.style.overflow = '';
+  if (pmOpener) pmOpener.focus();
+}
+function pmMove(step) {
+  const list = visibleTiles();
+  const n = list.length;
+  pmCurrent = list[(list.indexOf(pmCurrent) + step + n) % n];
+  pmOpener = pmCurrent;
+  pmRender();
+}
+
+pm.querySelector('.pmodal-close').addEventListener('click', pmClose);
+pm.querySelector('.pm-prev').addEventListener('click', () => pmMove(-1));
+pm.querySelector('.pm-next').addEventListener('click', () => pmMove(1));
+pm.addEventListener('click', (e) => { if (e.target === pm) pmClose(); });
+// Écoute en phase de capture : si la visionneuse des pages est ouverte, c'est elle qui gère le clavier
+document.addEventListener('keydown', (e) => {
+  if (!pm.classList.contains('open') || lb.classList.contains('open')) return;
+  if (e.key === 'Escape') pmClose();
+  if (e.key === 'ArrowRight') pmMove(1);
+  if (e.key === 'ArrowLeft') pmMove(-1);
+}, true);
 
 /* ---------- Année du footer ---------- */
 document.getElementById('year').textContent = new Date().getFullYear();
